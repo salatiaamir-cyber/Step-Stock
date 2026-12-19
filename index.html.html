@@ -254,9 +254,14 @@
           <h2 class="text-lg font-bold text-slate-900">Goods Sold Log</h2>
           <p class="text-xs text-slate-500">Track daily footwear sales, customer rate, and profit per sale.</p>
         </div>
-        <button id="soldTabAddBtn" class="inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
-          <i data-lucide="shopping-bag" class="w-4 h-4"></i> Record Sale
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="soldTabScanBtn" class="inline-flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
+            <i data-lucide="scan-barcode" class="w-4 h-4"></i> Scan to Sell
+          </button>
+          <button id="soldTabAddBtn" class="inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i> Record Sale
+          </button>
+        </div>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -465,7 +470,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="pQty" class="block text-xs font-semibold text-slate-700 mb-1">Qty (Pairs) *</label>
             <input id="pQty" type="number" min="1" step="1" required placeholder="12" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 tabular-nums" />
@@ -473,10 +478,6 @@
           <div>
             <label for="pRate" class="block text-xs font-semibold text-slate-700 mb-1">Buy Rate *</label>
             <input id="pRate" type="number" min="0" step="0.01" required placeholder="450" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 tabular-nums" />
-          </div>
-          <div>
-            <label for="pSellRate" class="block text-xs font-semibold text-slate-700 mb-1">Sell Rate *</label>
-            <input id="pSellRate" type="number" min="0" step="0.01" required placeholder="750" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 tabular-nums" />
           </div>
         </div>
 
@@ -519,7 +520,12 @@
       <form id="saleForm" class="p-5 space-y-4">
         <div>
           <label for="sItem" class="block text-xs font-semibold text-slate-700 mb-1">Footwear Item *</label>
-          <select id="sItem" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+          <div class="flex gap-2">
+            <select id="sItem" required class="flex-1 min-w-0 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+            <button type="button" id="saleScanBtn" class="inline-flex items-center gap-1.5 shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition-colors">
+              <i data-lucide="scan-barcode" class="w-4 h-4"></i> Scan
+            </button>
+          </div>
           <p id="sStockHint" class="text-xs text-slate-500 mt-1"></p>
         </div>
 
@@ -576,6 +582,14 @@
         </button>
       </div>
       <div class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl" role="group" aria-label="Scanner mode">
+          <button type="button" id="scanModeBuyBtn" class="py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 bg-blue-600 text-white shadow-sm">
+            <i data-lucide="package-plus" class="w-3.5 h-3.5"></i> Add Stock
+          </button>
+          <button type="button" id="scanModeSellBtn" class="py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
+            <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Sell Stock
+          </button>
+        </div>
         <div class="relative rounded-2xl overflow-hidden bg-slate-900 min-h-[220px] flex items-center justify-center">
           <div id="qrReader" class="w-full"></div>
           <div id="scannerStatusMsg" class="hidden absolute inset-0 bg-slate-900/95 text-slate-200 p-5 flex flex-col items-center justify-center text-center text-sm gap-2">
@@ -838,7 +852,7 @@
               </td>
               <td class="py-3 px-3 text-right font-medium text-blue-700 tabular-nums">${st.purchasedQty}</td>
               <td class="py-3 px-3 text-right text-slate-700 tabular-nums">${fmtMoney(st.avgBuyRate)}</td>
-              <td class="py-3 px-3 text-right font-medium text-slate-900 tabular-nums">${fmtMoney(item.sellingRate)}</td>
+              <td class="py-3 px-3 text-right font-medium text-slate-900 tabular-nums">${Number(item.sellingRate) > 0 ? fmtMoney(item.sellingRate) : '—'}</td>
               <td class="py-3 px-3 text-right font-medium text-emerald-700 tabular-nums">${st.soldQty}</td>
               <td class="py-3 px-3 text-right font-bold text-slate-900 tabular-nums">${st.remainingQty}</td>
               <td class="py-3 px-3 text-center">${statusBadge(st.status)}</td>
@@ -884,7 +898,7 @@
                 </div>
                 <div>
                   <div class="text-[10px] font-semibold text-slate-400 uppercase">Rate</div>
-                  <div class="text-sm font-bold text-slate-900 tabular-nums">${fmtMoney(item.sellingRate)}</div>
+                  <div class="text-sm font-bold text-slate-900 tabular-nums">${Number(item.sellingRate) > 0 ? fmtMoney(item.sellingRate) : '—'}</div>
                 </div>
               </div>
               <div class="flex items-center justify-between gap-2">
@@ -1023,7 +1037,6 @@
           const item = state.items.find(i => i.id === itemId);
           if (item) {
             document.getElementById('pRate').value = item.purchaseRate;
-            document.getElementById('pSellRate').value = item.sellingRate;
             if (!preserveBarcode || !document.getElementById('pBarcode').value) {
               document.getElementById('pBarcode').value = item.barcode || '';
             }
@@ -1032,7 +1045,6 @@
           newFields.classList.remove('hidden');
           nameInput.required = true;
           document.getElementById('pRate').value = '';
-          document.getElementById('pSellRate').value = '';
           if (!preserveBarcode) {
             document.getElementById('pBarcode').value = '';
           }
@@ -1071,7 +1083,9 @@
         const item = state.items.find(i => i.id === itemId);
         if (!item) return;
         const st = computeItemStats(item);
-        document.getElementById('sRate').value = item.sellingRate;
+        const sRateEl = document.getElementById('sRate');
+        sRateEl.value = Number(item.sellingRate) > 0 ? item.sellingRate : '';
+        sRateEl.placeholder = 'Enter selling rate';
         document.getElementById('sQty').max = st.remainingQty;
         if (Number(document.getElementById('sQty').value) > st.remainingQty) {
           document.getElementById('sQty').value = st.remainingQty;
@@ -1151,12 +1165,11 @@
         let itemId = document.getElementById('pExistingItem').value;
         const qty = parseInt(document.getElementById('pQty').value, 10);
         const rate = parseFloat(document.getElementById('pRate').value);
-        const sellRate = parseFloat(document.getElementById('pSellRate').value);
         const supplier = document.getElementById('pSupplier').value.trim();
         const date = document.getElementById('pDate').value || todayISO();
 
-        if (!qty || qty <= 0 || isNaN(rate) || isNaN(sellRate)) {
-          showToast('Please enter valid quantity and rates.');
+        if (!qty || qty <= 0 || isNaN(rate)) {
+          showToast('Please enter valid quantity and buy rate.');
           return;
         }
 
@@ -1176,13 +1189,12 @@
             size: document.getElementById('pSize').value.trim(),
             barcode,
             purchaseRate: rate,
-            sellingRate: sellRate
+            sellingRate: 0
           });
         } else {
           const existing = state.items.find(i => i.id === itemId);
           if (existing) {
             existing.purchaseRate = rate;
-            existing.sellingRate = sellRate;
             const barcode = document.getElementById('pBarcode').value.trim();
             if (barcode) existing.barcode = barcode;
           }
@@ -1221,6 +1233,7 @@
           customer: document.getElementById('sCustomer').value.trim(),
           date: document.getElementById('sDate').value || todayISO()
         });
+        item.sellingRate = rate;
         saveState();
         document.getElementById('saleModal').classList.add('hidden');
         renderAll();
@@ -1346,6 +1359,18 @@
       let qrScanner = null;
       let scannerRunning = false;
       let scannerReturnToPurchase = false;
+      let scannerReturnToSale = false;
+      let scannerMode = 'buy'; // 'buy' | 'sell'
+
+      function updateScannerModeUI() {
+        const buyBtn = document.getElementById('scanModeBuyBtn');
+        const sellBtn = document.getElementById('scanModeSellBtn');
+        const isBuy = scannerMode === 'buy';
+        buyBtn.className = 'py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 ' +
+          (isBuy ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900');
+        sellBtn.className = 'py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 ' +
+          (!isBuy ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900');
+      }
 
       function playScanBeep() {
         try {
@@ -1386,12 +1411,35 @@
         const code = String(rawCode || '').trim();
         if (!code) return;
         playScanBeep();
+        const wasReturnToPurchase = scannerReturnToPurchase;
+        const wasReturnToSale = scannerReturnToSale;
+        const mode = scannerMode;
+        scannerReturnToPurchase = false;
+        scannerReturnToSale = false;
         closeScannerModal();
         const match = state.items.find(i => i.barcode && i.barcode.toLowerCase() === code.toLowerCase());
+
+        if (mode === 'sell') {
+          if (!match) {
+            if (wasReturnToSale) document.getElementById('saleModal').classList.remove('hidden');
+            showToast(`No footwear found for "${code}". Add it to stock first.`);
+            return;
+          }
+          const left = computeItemStats(match).remainingQty;
+          if (left <= 0) {
+            showToast(`"${match.name}" is out of stock (0 left).`);
+            return;
+          }
+          openSaleModal(match.id);
+          showToast(`Found "${match.name}" — ${left} left to sell`);
+          return;
+        }
+
+        // 'buy' mode (Add Stock)
         if (match) {
           openPurchaseModal(match.id, code);
           showToast(`Found "${match.name}" — ready to restock`);
-        } else if (scannerReturnToPurchase) {
+        } else if (wasReturnToPurchase) {
           document.getElementById('pBarcode').value = code;
           const hint = document.getElementById('pBarcodeHint');
           hint.textContent = 'Barcode/QR scanned! Complete the item details to save.';
@@ -1402,14 +1450,19 @@
           openPurchaseModal('', code);
           showToast(`New code ${code} — enter item details`);
         }
-        scannerReturnToPurchase = false;
       }
 
-      async function openScannerModal(returnToPurchase = false) {
-        scannerReturnToPurchase = returnToPurchase;
-        if (returnToPurchase) {
+      async function openScannerModal(mode = 'buy', origin = '') {
+        scannerMode = mode === 'sell' ? 'sell' : 'buy';
+        scannerReturnToPurchase = origin === 'purchase';
+        scannerReturnToSale = origin === 'sale';
+        if (scannerReturnToPurchase) {
           document.getElementById('purchaseModal').classList.add('hidden');
         }
+        if (scannerReturnToSale) {
+          document.getElementById('saleModal').classList.add('hidden');
+        }
+        updateScannerModeUI();
         document.getElementById('manualBarcodeInput').value = '';
         const statusMsg = document.getElementById('scannerStatusMsg');
         const statusText = document.getElementById('scannerStatusText');
@@ -1447,14 +1500,27 @@
         }
       }
 
-      document.getElementById('headerScanBtn').addEventListener('click', () => openScannerModal(false));
-      document.getElementById('searchScanBtn').addEventListener('click', () => openScannerModal(false));
-      document.getElementById('purchaseScanBtn').addEventListener('click', () => openScannerModal(true));
+      document.getElementById('scanModeBuyBtn').addEventListener('click', () => {
+        scannerMode = 'buy';
+        updateScannerModeUI();
+      });
+      document.getElementById('scanModeSellBtn').addEventListener('click', () => {
+        scannerMode = 'sell';
+        updateScannerModeUI();
+      });
+      document.getElementById('headerScanBtn').addEventListener('click', () => openScannerModal('buy', ''));
+      document.getElementById('searchScanBtn').addEventListener('click', () => openScannerModal('buy', ''));
+      document.getElementById('purchaseScanBtn').addEventListener('click', () => openScannerModal('buy', 'purchase'));
+      document.getElementById('soldTabScanBtn').addEventListener('click', () => openScannerModal('sell', ''));
+      document.getElementById('saleScanBtn').addEventListener('click', () => openScannerModal('sell', 'sale'));
       document.getElementById('closeScannerModal').addEventListener('click', () => {
-        const reopen = scannerReturnToPurchase;
+        const reopenBuy = scannerReturnToPurchase;
+        const reopenSell = scannerReturnToSale;
         scannerReturnToPurchase = false;
+        scannerReturnToSale = false;
         closeScannerModal();
-        if (reopen) document.getElementById('purchaseModal').classList.remove('hidden');
+        if (reopenBuy) document.getElementById('purchaseModal').classList.remove('hidden');
+        if (reopenSell) document.getElementById('saleModal').classList.remove('hidden');
       });
       document.getElementById('manualBarcodeForm').addEventListener('submit', e => {
         e.preventDefault();
