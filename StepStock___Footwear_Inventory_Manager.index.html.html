@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>StepStock — Footwear Inventory Manager</title>
+  <meta name="description" content="Simple, free-for-lifetime footwear stock inventory manager for Goods Purchased, Rate, Quantity, and Goods Sold. Installable on iPhone and Android." />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="StepStock" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Cpath d='M26 78c0-10 8-16 18-16h12l16-18c3-3 8-3 11 0l9 10c2 2 5 4 9 4 9 0 15 6 15 15v5c0 4-3 8-8 8H34c-4 0-8-4-8-8Z' fill='%23ffffff'/%3E%3Cpath d='M26 84h90v4c0 6-5 10-10 10H36c-5 0-10-4-10-10v-4Z' fill='%2310b981'/%3E%3Ccircle cx='50' cy='70' r='3' fill='%230f172a'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Cpath d='M26 78c0-10 8-16 18-16h12l16-18c3-3 8-3 11 0l9 10c2 2 5 4 9 4 9 0 15 6 15 15v5c0 4-3 8-8 8H34c-4 0-8-4-8-8Z' fill='%23ffffff'/%3E%3Cpath d='M26 84h90v4c0 6-5 10-10 10H36c-5 0-10-4-10-10v-4Z' fill='%2310b981'/%3E%3Ccircle cx='50' cy='70' r='3' fill='%230f172a'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f4f6f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="footprints" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base font-bold leading-tight tracking-tight truncate">StepStock</h1>
+          <p class="text-[11px] text-slate-300 leading-tight truncate">Footwear Inventory • Free Forever</p>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl" aria-label="Primary navigation">
+        <button data-tab="stock" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5">
+          <i data-lucide="layers" class="w-4 h-4"></i> Stock Overview
+        </button>
+        <button data-tab="purchased" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5">
+          <i data-lucide="package-plus" class="w-4 h-4"></i> Goods Purchased
+        </button>
+        <button data-tab="sold" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i> Goods Sold
+        </button>
+        <button data-tab="install" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5">
+          <i data-lucide="smartphone" class="w-4 h-4"></i> App & Backup
+        </button>
+      </nav>
+
+      <!-- Quick Action -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="headerAddSaleBtn" class="hidden sm:inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Record Sale
+        </button>
+        <button id="headerAddPurchaseBtn" class="inline-flex items-center gap-1.5 bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Stock
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 pt-5 pb-28 md:pb-12">
+
+    <!-- Sample Data Notice Banner (dismissible or clearable) -->
+    <div id="sampleBanner" class="hidden mb-4 bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm text-amber-900">
+      <div class="flex items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+        <span>Showing sample footwear items so you can test the app. You can edit, delete, or clear them anytime.</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="clearSampleBtn" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white transition-colors">Clear Sample Data</button>
+        <button id="dismissSampleBannerBtn" class="text-xs font-medium px-2 py-1.5 rounded-lg text-amber-800 hover:bg-amber-100 transition-colors">Hide</button>
+      </div>
+    </div>
+
+    <!-- Summary KPI Strip (4 Core Groupings) -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5" aria-label="Inventory summary">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Goods Purchased</span>
+          <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+            <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div id="kpiPurchasedQty" class="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">0 pairs</div>
+        <div id="kpiPurchasedValue" class="text-xs text-slate-500 mt-0.5 tabular-nums">₹0 total cost</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Goods Sold</span>
+          <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div id="kpiSoldQty" class="text-xl sm:text-2xl font-bold text-emerald-700 tabular-nums">0 pairs</div>
+        <div id="kpiSoldValue" class="text-xs text-slate-500 mt-0.5 tabular-nums">₹0 revenue</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Remaining Qty</span>
+          <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+            <i data-lucide="boxes" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div id="kpiRemainingQty" class="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">0 pairs</div>
+        <div id="kpiStockAlerts" class="text-xs text-slate-500 mt-0.5 tabular-nums">0 low stock</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Avg Rate / Profit</span>
+          <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="indian-rupee" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div id="kpiProfit" class="text-xl sm:text-2xl font-bold text-indigo-700 tabular-nums">₹0</div>
+        <div id="kpiStockValue" class="text-xs text-slate-500 mt-0.5 tabular-nums">₹0 stock value</div>
+      </div>
+    </section>
+
+    <!-- VIEW: STOCK OVERVIEW -->
+    <section id="view-stock" class="space-y-4">
+      <!-- Search & Filter Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="searchInput" type="text" placeholder="Search footwear, brand, size, or supplier..." class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition-colors" />
+        </div>
+        <div class="flex gap-2 overflow-x-auto no-scrollbar">
+          <select id="categoryFilter" aria-label="Filter by category" class="text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <option value="all">All Categories</option>
+            <option value="Sports Shoes">Sports Shoes</option>
+            <option value="Casual Shoes">Casual Shoes</option>
+            <option value="Formal Shoes">Formal Shoes</option>
+            <option value="Sandals">Sandals</option>
+            <option value="Slippers">Slippers</option>
+            <option value="Boots">Boots</option>
+            <option value="Kids">Kids</option>
+            <option value="Other">Other</option>
+          </select>
+          <select id="statusFilter" aria-label="Filter by stock status" class="text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <option value="all">All Status</option>
+            <option value="in">In Stock</option>
+            <option value="low">Low Stock</option>
+            <option value="out">Out of Stock</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Desktop Table -->
+      <div class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-3 px-4">Footwear Item</th>
+                <th class="py-3 px-3 text-right">Purchased Qty</th>
+                <th class="py-3 px-3 text-right">Purchase Rate</th>
+                <th class="py-3 px-3 text-right">Selling Rate</th>
+                <th class="py-3 px-3 text-right">Goods Sold</th>
+                <th class="py-3 px-3 text-right">Left Qty</th>
+                <th class="py-3 px-3 text-center">Status</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Mobile Card List -->
+      <div id="stockCardsList" class="md:hidden space-y-3"></div>
+
+      <!-- Empty State -->
+      <div id="stockEmptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="footprints" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-semibold text-slate-900">No footwear items found</h3>
+        <p class="text-sm text-slate-500 mt-1">Add your first purchase or adjust your search filters.</p>
+        <button id="emptyAddBtn" class="mt-4 inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
+          <i data-lucide="plus" class="w-4 h-4"></i> Add Goods Purchased
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW: GOODS PURCHASED -->
+    <section id="view-purchased" class="hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Goods Purchased Log</h2>
+          <p class="text-xs text-slate-500">Every time you buy stock from a wholesaler or supplier, log it here.</p>
+        </div>
+        <button id="purchasedTabAddBtn" class="inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
+          <i data-lucide="package-plus" class="w-4 h-4"></i> Add Purchase
+        </button>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-3">Item / Brand</th>
+                <th class="py-3 px-3">Supplier</th>
+                <th class="py-3 px-3 text-right">Qty</th>
+                <th class="py-3 px-3 text-right">Rate</th>
+                <th class="py-3 px-3 text-right">Total Cost</th>
+                <th class="py-3 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="purchasedTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="purchasedEmptyState" class="hidden p-8 text-center text-sm text-slate-500">
+          No purchase entries yet. Tap "Add Purchase" to record incoming stock.
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: GOODS SOLD -->
+    <section id="view-sold" class="hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Goods Sold Log</h2>
+          <p class="text-xs text-slate-500">Track daily footwear sales, customer rate, and profit per sale.</p>
+        </div>
+        <button id="soldTabAddBtn" class="inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i> Record Sale
+        </button>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-3">Item / Brand</th>
+                <th class="py-3 px-3">Customer / Note</th>
+                <th class="py-3 px-3 text-right">Qty Sold</th>
+                <th class="py-3 px-3 text-right">Rate</th>
+                <th class="py-3 px-3 text-right">Total Sale</th>
+                <th class="py-3 px-3 text-right">Profit</th>
+                <th class="py-3 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="soldTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="soldEmptyState" class="hidden p-8 text-center text-sm text-slate-500">
+          No sales recorded yet. Tap "Record Sale" to log sold footwear.
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: INSTALL ON PHONE & BACKUP -->
+    <section id="view-install" class="hidden space-y-4">
+      <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-sm">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center shrink-0">
+            <i data-lucide="smartphone" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold">Install on iPhone & Android (Free Forever)</h2>
+            <p class="text-sm text-slate-300 mt-1">
+              This app runs directly on your phone with zero subscription fees, no ads, and no login required. Host this single HTML file free forever on GitHub Pages, Netlify Drop, or Cloudflare Pages, then add it to your Home Screen like a regular app.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <!-- iPhone Instructions -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-3">
+            <i data-lucide="apple" class="w-5 h-5 text-slate-700"></i> iPhone (Safari)
+          </h3>
+          <ol class="space-y-2.5 text-sm text-slate-700 list-decimal list-inside">
+            <li>Open your hosted app link in <strong>Safari</strong>.</li>
+            <li>Tap the <strong>Share</strong> button (square with an up arrow) at the bottom.</li>
+            <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+            <li>Tap <strong>Add</strong> in the top-right corner. StepStock now opens full-screen from your Home Screen.</li>
+          </ol>
+        </div>
+
+        <!-- Android Instructions -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-3">
+            <i data-lucide="phone" class="w-5 h-5 text-emerald-600"></i> Android (Chrome)
+          </h3>
+          <ol class="space-y-2.5 text-sm text-slate-700 list-decimal list-inside">
+            <li>Open your hosted app link in <strong>Google Chrome</strong>.</li>
+            <li>Tap the <strong>three dots (⋮)</strong> menu in the top-right corner.</li>
+            <li>Tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li>
+            <li>Tap <strong>Install / Add</strong>. It will appear in your app drawer like a native app.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Data Backup & Settings -->
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="database" class="w-5 h-5 text-blue-600"></i> Backup & Export Data
+          </h3>
+          <p class="text-xs text-slate-500">All inventory stays saved privately on this device. Download a backup regularly so you can move data to another phone.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button id="exportCsvBtn" class="inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export CSV / Excel
+            </button>
+            <button id="exportJsonBtn" class="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
+              <i data-lucide="download" class="w-4 h-4"></i> Save Backup (.json)
+            </button>
+          </div>
+          <label class="mt-2 inline-flex w-full items-center justify-center gap-2 border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold px-4 py-2.5 rounded-xl cursor-pointer transition-colors">
+            <i data-lucide="upload" class="w-4 h-4"></i> Restore Backup (.json)
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="sliders-horizontal" class="w-5 h-5 text-indigo-600"></i> Shop Preferences
+          </h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="currencySelect" class="block text-xs font-semibold text-slate-600 mb-1">Currency</label>
+              <select id="currencySelect" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                <option value="₹">₹ (INR)</option>
+                <option value="$">$ (USD)</option>
+                <option value="£">£ (GBP)</option>
+                <option value="€">€ (EUR)</option>
+              </select>
+            </div>
+            <div>
+              <label for="lowStockInput" class="block text-xs font-semibold text-slate-600 mb-1">Low Stock Alert (pairs)</label>
+              <input id="lowStockInput" type="number" min="1" max="50" value="3" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-900 tabular-nums" />
+            </div>
+          </div>
+          <div class="pt-1 flex flex-wrap gap-2">
+            <button id="loadSampleBtn" class="text-xs font-semibold px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+              Load Sample Data
+            </button>
+            <button id="wipeAllBtn" class="text-xs font-semibold px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 transition-colors">
+              Clear All Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-lg safe-bottom" aria-label="Mobile navigation">
+    <div class="grid grid-cols-4 h-16">
+      <button data-tab="stock" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium">
+        <i data-lucide="layers" class="w-5 h-5"></i>
+        <span>Stock</span>
+      </button>
+      <button data-tab="purchased" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium">
+        <i data-lucide="package-plus" class="w-5 h-5"></i>
+        <span>Purchased</span>
+      </button>
+      <button data-tab="sold" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium">
+        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+        <span>Sold</span>
+      </button>
+      <button data-tab="install" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium">
+        <i data-lucide="smartphone" class="w-5 h-5"></i>
+        <span>App</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: ADD PURCHASE (GOODS PURCHASED) -->
+  <div id="purchaseModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-xl max-h-[92vh] overflow-y-auto">
+      <div class="sticky top-0 bg-white border-b border-slate-100 px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Add Goods Purchased</h3>
+          <p class="text-xs text-slate-500">Create a new footwear item or restock an existing one.</p>
+        </div>
+        <button id="closePurchaseModal" aria-label="Close" class="p-2 rounded-full hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="purchaseForm" class="p-5 space-y-4">
+        <div>
+          <label for="pExistingItem" class="block text-xs font-semibold text-slate-700 mb-1">Restock Existing Item (Optional)</label>
+          <select id="pExistingItem" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <option value="">+ New Footwear Item</option>
+          </select>
+        </div>
+
+        <div id="newItemFields" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="pName" class="block text-xs font-semibold text-slate-700 mb-1">Item Name *</label>
+              <input id="pName" type="text" placeholder="e.g., Air Runner Sneaker" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+            <div>
+              <label for="pBrand" class="block text-xs font-semibold text-slate-700 mb-1">Brand</label>
+              <input id="pBrand" type="text" placeholder="e.g., Campus, Bata, Liberty" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="pCategory" class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+              <select id="pCategory" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                <option value="Sports Shoes">Sports Shoes</option>
+                <option value="Casual Shoes">Casual Shoes</option>
+                <option value="Formal Shoes">Formal Shoes</option>
+                <option value="Sandals">Sandals</option>
+                <option value="Slippers">Slippers</option>
+                <option value="Boots">Boots</option>
+                <option value="Kids">Kids</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="pSize" class="block text-xs font-semibold text-slate-700 mb-1">Size / Variant</label>
+              <input id="pSize" type="text" placeholder="e.g., 6-10 / Black" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label for="pQty" class="block text-xs font-semibold text-slate-700 mb-1">Qty (Pairs) *</label>
+            <input id="pQty" type="number" min="1" step="1" required placeholder="12" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 tabular-nums" />
+          </div>
+          <div>
+            <label for="pRate" class="block text-xs font-semibold text-slate-700 mb-1">Buy Rate *</label>
+            <input id="pRate" type="number" min="0" step="0.01" required placeholder="450" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 tabular-nums" />
+          </div>
+          <div>
+            <label for="pSellRate" class="block text-xs font-semibold text-slate-700 mb-1">Sell Rate *</label>
+            <input id="pSellRate" type="number" min="0" step="0.01" required placeholder="750" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 tabular-nums" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="pSupplier" class="block text-xs font-semibold text-slate-700 mb-1">Supplier / Wholesaler</label>
+            <input id="pSupplier" type="text" placeholder="Optional" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+          <div>
+            <label for="pDate" class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+            <input id="pDate" type="date" required class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 flex items-center justify-between text-sm">
+          <span class="font-medium text-blue-900">Total Purchase Cost</span>
+          <span id="pTotalPreview" class="font-bold text-blue-700 tabular-nums">₹0</span>
+        </div>
+
+        <div class="flex gap-2.5 pt-1">
+          <button type="button" id="cancelPurchaseBtn" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm">Save Purchase</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RECORD SALE (GOODS SOLD) -->
+  <div id="saleModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-xl max-h-[92vh] overflow-y-auto">
+      <div class="sticky top-0 bg-white border-b border-slate-100 px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Record Goods Sold</h3>
+          <p class="text-xs text-slate-500">Stock quantity updates automatically after saving.</p>
+        </div>
+        <button id="closeSaleModal" aria-label="Close" class="p-2 rounded-full hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="saleForm" class="p-5 space-y-4">
+        <div>
+          <label for="sItem" class="block text-xs font-semibold text-slate-700 mb-1">Footwear Item *</label>
+          <select id="sItem" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+          <p id="sStockHint" class="text-xs text-slate-500 mt-1"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="sQty" class="block text-xs font-semibold text-slate-700 mb-1">Qty Sold (Pairs) *</label>
+            <input id="sQty" type="number" min="1" step="1" required value="1" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600 tabular-nums" />
+          </div>
+          <div>
+            <label for="sRate" class="block text-xs font-semibold text-slate-700 mb-1">Selling Rate *</label>
+            <input id="sRate" type="number" min="0" step="0.01" required class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600 tabular-nums" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="sCustomer" class="block text-xs font-semibold text-slate-700 mb-1">Customer / Note</label>
+            <input id="sCustomer" type="text" placeholder="e.g., Walk-in / Cash / UPI" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+          <div>
+            <label for="sDate" class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+            <input id="sDate" type="date" required class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3 flex items-center justify-between text-sm">
+          <div>
+            <div class="font-medium text-emerald-900">Total Sale Amount</div>
+            <div id="sProfitPreview" class="text-xs text-emerald-700">Est. profit: ₹0</div>
+          </div>
+          <span id="sTotalPreview" class="font-bold text-lg text-emerald-700 tabular-nums">₹0</span>
+        </div>
+
+        <div class="flex gap-2.5 pt-1">
+          <button type="button" id="cancelSaleBtn" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm">Save Sale</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMATION (NO window.confirm) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-5">
+      <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Are you sure?</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600 mt-1.5"></p>
+      <div class="flex gap-2.5 mt-5">
+        <button id="confirmCancelBtn" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 max-w-[90vw]">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toastText">Saved</span>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'stepstock_footwear_v1';
+      let currentTab = 'stock';
+      let confirmAction = null;
+      let toastTimer = null;
+
+      function todayISO() {
+        const d = new Date();
+        const off = d.getTimezoneOffset() * 60000;
+        return new Date(d.getTime() - off).toISOString().slice(0, 10);
+      }
+
+      function createSampleState() {
+        const today = todayISO();
+        return {
+          currency: '₹',
+          lowStockThreshold: 3,
+          sampleBannerHidden: false,
+          hasSampleData: true,
+          items: [
+            { id: 'item-1', name: 'Campus Oxyfit Running', brand: 'Campus', category: 'Sports Shoes', size: '6–10 / Navy', purchaseRate: 520, sellingRate: 899 },
+            { id: 'item-2', name: 'Bata Classic Formal Oxford', brand: 'Bata', category: 'Formal Shoes', size: '7–10 / Black', purchaseRate: 780, sellingRate: 1299 },
+            { id: 'item-3', name: 'Relaxo Bahamas Flip-Flop', brand: 'Relaxo', category: 'Slippers', size: '6–9 / Grey', purchaseRate: 135, sellingRate: 249 },
+            { id: 'item-4', name: 'Liberty Gliders Sandal', brand: 'Liberty', category: 'Sandals', size: '6–10 / Brown', purchaseRate: 390, sellingRate: 649 },
+            { id: 'item-5', name: 'Kids Velcro School Shoe', brand: 'Action', category: 'Kids', size: '1–5 / Black', purchaseRate: 280, sellingRate: 499 }
+          ],
+          purchases: [
+            { id: 'pur-1', itemId: 'item-1', qty: 20, rate: 520, supplier: 'Delhi Footwear Hub', date: today },
+            { id: 'pur-2', itemId: 'item-2', qty: 12, rate: 780, supplier: 'Agra Leather Traders', date: today },
+            { id: 'pur-3', itemId: 'item-3', qty: 30, rate: 135, supplier: 'Metro Wholesale', date: today },
+            { id: 'pur-4', itemId: 'item-4', qty: 10, rate: 390, supplier: 'Liberty Dist.', date: today },
+            { id: 'pur-5', itemId: 'item-5', qty: 8, rate: 280, supplier: 'Metro Wholesale', date: today }
+          ],
+          sales: [
+            { id: 'sal-1', itemId: 'item-1', qty: 6, rate: 899, customer: 'Walk-in / UPI', date: today },
+            { id: 'sal-2', itemId: 'item-2', qty: 4, rate: 1299, customer: 'Cash Sales', date: today },
+            { id: 'sal-3', itemId: 'item-3', qty: 14, rate: 249, customer: 'Regular Retail', date: today },
+            { id: 'sal-4', itemId: 'item-4', qty: 8, rate: 649, customer: 'Walk-in / Cash', date: today },
+            { id: 'sal-5', itemId: 'item-5', qty: 8, rate: 499, customer: 'School Order', date: today }
+          ]
+        };
+      }
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.items) && Array.isArray(parsed.purchases) && Array.isArray(parsed.sales)) {
+              return parsed;
+            }
+          }
+        } catch (err) {
+          console.warn('localStorage load unavailable:', err);
+        }
+        return createSampleState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('localStorage save unavailable:', err);
+        }
+      }
+
+      function fmtMoney(num) {
+        const val = Number(num) || 0;
+        const sym = state.currency || '₹';
+        const formatted = Math.abs(val) >= 1000
+          ? val.toLocaleString('en-IN', { maximumFractionDigits: 2 })
+          : (Number.isInteger(val) ? String(val) : val.toFixed(2));
+        return sym + formatted;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function uid(prefix) {
+        return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        document.getElementById('toastText').textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmAction = onConfirm;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        confirmAction = null;
+        document.getElementById('confirmModal').classList.add('hidden');
+      }
+
+      function computeItemStats(item) {
+        const itemPurchases = state.purchases.filter(p => p.itemId === item.id);
+        const itemSales = state.sales.filter(s => s.itemId === item.id);
+        const purchasedQty = itemPurchases.reduce((sum, p) => sum + Number(p.qty || 0), 0);
+        const purchasedCost = itemPurchases.reduce((sum, p) => sum + (Number(p.qty || 0) * Number(p.rate || 0)), 0);
+        const soldQty = itemSales.reduce((sum, s) => sum + Number(s.qty || 0), 0);
+        const soldRevenue = itemSales.reduce((sum, s) => sum + (Number(s.qty || 0) * Number(s.rate || 0)), 0);
+        const avgBuyRate = purchasedQty > 0 ? purchasedCost / purchasedQty : Number(item.purchaseRate || 0);
+        const remainingQty = Math.max(0, purchasedQty - soldQty);
+        const profit = soldRevenue - (soldQty * avgBuyRate);
+        let status = 'in';
+        if (remainingQty === 0) status = 'out';
+        else if (remainingQty <= Number(state.lowStockThreshold || 3)) status = 'low';
+        return { purchasedQty, purchasedCost, soldQty, soldRevenue, avgBuyRate, remainingQty, profit, status };
+      }
+
+      function renderTabs() {
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const active = btn.dataset.tab === currentTab;
+          btn.className = 'nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ' +
+            (active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-300 hover:text-white hover:bg-slate-700/60');
+        });
+        document.querySelectorAll('.mob-tab').forEach(btn => {
+          const active = btn.dataset.tab === currentTab;
+          btn.className = 'mob-tab flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ' +
+            (active ? 'text-slate-900 font-semibold' : 'text-slate-400 hover:text-slate-700');
+        });
+        ['stock', 'purchased', 'sold', 'install'].forEach(t => {
+          const sec = document.getElementById('view-' + t);
+          if (sec) sec.classList.toggle('hidden', t !== currentTab);
+        });
+      }
+
+      function renderSummary() {
+        let totalPurchasedQty = 0;
+        let totalPurchasedValue = 0;
+        let totalSoldQty = 0;
+        let totalSoldValue = 0;
+        let totalRemainingQty = 0;
+        let totalStockValue = 0;
+        let totalProfit = 0;
+        let lowOrOutCount = 0;
+
+        state.items.forEach(item => {
+          const st = computeItemStats(item);
+          totalPurchasedQty += st.purchasedQty;
+          totalPurchasedValue += st.purchasedCost;
+          totalSoldQty += st.soldQty;
+          totalSoldValue += st.soldRevenue;
+          totalRemainingQty += st.remainingQty;
+          totalStockValue += st.remainingQty * st.avgBuyRate;
+          totalProfit += st.profit;
+          if (st.status === 'low' || st.status === 'out') lowOrOutCount += 1;
+        });
+
+        document.getElementById('kpiPurchasedQty').textContent = `${totalPurchasedQty} pairs`;
+        document.getElementById('kpiPurchasedValue').textContent = `${fmtMoney(totalPurchasedValue)} total cost`;
+        document.getElementById('kpiSoldQty').textContent = `${totalSoldQty} pairs`;
+        document.getElementById('kpiSoldValue').textContent = `${fmtMoney(totalSoldValue)} revenue`;
+        document.getElementById('kpiRemainingQty').textContent = `${totalRemainingQty} pairs`;
+        document.getElementById('kpiStockAlerts').textContent = lowOrOutCount > 0 ? `${lowOrOutCount} low / out of stock` : 'All stock healthy';
+        document.getElementById('kpiProfit').textContent = fmtMoney(totalProfit);
+        document.getElementById('kpiStockValue').textContent = `${fmtMoney(totalStockValue)} stock value`;
+
+        const banner = document.getElementById('sampleBanner');
+        banner.classList.toggle('hidden', !(state.hasSampleData && !state.sampleBannerHidden));
+      }
+
+      function statusBadge(status) {
+        if (status === 'out') return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">Out of stock</span>';
+        if (status === 'low') return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Low stock</span>';
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">In stock</span>';
+      }
+
+      function renderStockView() {
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+        const cat = document.getElementById('categoryFilter').value;
+        const statusF = document.getElementById('statusFilter').value;
+
+        const filtered = state.items.filter(item => {
+          const st = computeItemStats(item);
+          if (cat !== 'all' && item.category !== cat) return false;
+          if (statusF !== 'all' && st.status !== statusF) return false;
+          if (query) {
+            const hay = `${item.name} ${item.brand} ${item.category} ${item.size}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+        const tbody = document.getElementById('stockTableBody');
+        const cards = document.getElementById('stockCardsList');
+        const empty = document.getElementById('stockEmptyState');
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '';
+          cards.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        tbody.innerHTML = filtered.map(item => {
+          const st = computeItemStats(item);
+          return `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="py-3 px-4">
+                <div class="font-semibold text-slate-900">${escapeHtml(item.name)}</div>
+                <div class="text-xs text-slate-500">${escapeHtml(item.brand || 'Unbranded')} • ${escapeHtml(item.category)}${item.size ? ' • ' + escapeHtml(item.size) : ''}</div>
+              </td>
+              <td class="py-3 px-3 text-right font-medium text-blue-700 tabular-nums">${st.purchasedQty}</td>
+              <td class="py-3 px-3 text-right text-slate-700 tabular-nums">${fmtMoney(st.avgBuyRate)}</td>
+              <td class="py-3 px-3 text-right font-medium text-slate-900 tabular-nums">${fmtMoney(item.sellingRate)}</td>
+              <td class="py-3 px-3 text-right font-medium text-emerald-700 tabular-nums">${st.soldQty}</td>
+              <td class="py-3 px-3 text-right font-bold text-slate-900 tabular-nums">${st.remainingQty}</td>
+              <td class="py-3 px-3 text-center">${statusBadge(st.status)}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <button data-action="quick-sale" data-id="${item.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 mr-1 ${st.remainingQty === 0 ? 'opacity-40 cursor-not-allowed' : ''}" ${st.remainingQty === 0 ? 'disabled' : ''}>
+                  + Sell
+                </button>
+                <button data-action="quick-buy" data-id="${item.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 mr-1">
+                  + Stock
+                </button>
+                <button data-action="delete-item" data-id="${item.id}" aria-label="Delete item" class="inline-flex items-center p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        cards.innerHTML = filtered.map(item => {
+          const st = computeItemStats(item);
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-900 text-sm truncate">${escapeHtml(item.name)}</div>
+                  <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.brand || 'Unbranded')} • ${escapeHtml(item.category)}${item.size ? ' • ' + escapeHtml(item.size) : ''}</div>
+                </div>
+                ${statusBadge(st.status)}
+              </div>
+              <div class="grid grid-cols-4 gap-2 bg-slate-50 rounded-xl p-2.5 text-center mb-3">
+                <div>
+                  <div class="text-[10px] font-semibold text-slate-400 uppercase">Bought</div>
+                  <div class="text-sm font-bold text-blue-700 tabular-nums">${st.purchasedQty}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] font-semibold text-slate-400 uppercase">Sold</div>
+                  <div class="text-sm font-bold text-emerald-700 tabular-nums">${st.soldQty}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] font-semibold text-slate-400 uppercase">Left</div>
+                  <div class="text-sm font-bold text-slate-900 tabular-nums">${st.remainingQty}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] font-semibold text-slate-400 uppercase">Rate</div>
+                  <div class="text-sm font-bold text-slate-900 tabular-nums">${fmtMoney(item.sellingRate)}</div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-500 tabular-nums">Buy: ${fmtMoney(st.avgBuyRate)}</span>
+                <div class="flex items-center gap-1.5">
+                  <button data-action="quick-sale" data-id="${item.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white ${st.remainingQty === 0 ? 'opacity-40 cursor-not-allowed' : ''}" ${st.remainingQty === 0 ? 'disabled' : ''}>+ Sell</button>
+                  <button data-action="quick-buy" data-id="${item.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white">+ Stock</button>
+                  <button data-action="delete-item" data-id="${item.id}" aria-label="Delete item" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderPurchasedView() {
+        const tbody = document.getElementById('purchasedTableBody');
+        const empty = document.getElementById('purchasedEmptyState');
+        const rows = [...state.purchases].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        if (rows.length === 0) {
+          tbody.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+        tbody.innerHTML = rows.map(p => {
+          const item = state.items.find(i => i.id === p.itemId);
+          const total = Number(p.qty || 0) * Number(p.rate || 0);
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap tabular-nums">${escapeHtml(p.date)}</td>
+              <td class="py-3 px-3">
+                <div class="font-semibold text-slate-900">${escapeHtml(item ? item.name : 'Deleted item')}</div>
+                <div class="text-xs text-slate-500">${escapeHtml(item ? (item.brand || item.category) : '')}</div>
+              </td>
+              <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(p.supplier || '—')}</td>
+              <td class="py-3 px-3 text-right font-semibold text-blue-700 tabular-nums">${p.qty}</td>
+              <td class="py-3 px-3 text-right text-slate-700 tabular-nums">${fmtMoney(p.rate)}</td>
+              <td class="py-3 px-3 text-right font-bold text-slate-900 tabular-nums">${fmtMoney(total)}</td>
+              <td class="py-3 px-4 text-right">
+                <button data-action="delete-purchase" data-id="${p.id}" aria-label="Delete purchase entry" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderSoldView() {
+        const tbody = document.getElementById('soldTableBody');
+        const empty = document.getElementById('soldEmptyState');
+        const rows = [...state.sales].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        if (rows.length === 0) {
+          tbody.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+        tbody.innerHTML = rows.map(s => {
+          const item = state.items.find(i => i.id === s.itemId);
+          const buyRate = item ? computeItemStats(item).avgBuyRate : 0;
+          const total = Number(s.qty || 0) * Number(s.rate || 0);
+          const profit = total - (Number(s.qty || 0) * buyRate);
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap tabular-nums">${escapeHtml(s.date)}</td>
+              <td class="py-3 px-3">
+                <div class="font-semibold text-slate-900">${escapeHtml(item ? item.name : 'Deleted item')}</div>
+                <div class="text-xs text-slate-500">${escapeHtml(item ? (item.brand || item.category) : '')}</div>
+              </td>
+              <td class="py-3 px-3 text-xs text-slate-600">${escapeHtml(s.customer || '—')}</td>
+              <td class="py-3 px-3 text-right font-semibold text-emerald-700 tabular-nums">${s.qty}</td>
+              <td class="py-3 px-3 text-right text-slate-700 tabular-nums">${fmtMoney(s.rate)}</td>
+              <td class="py-3 px-3 text-right font-bold text-slate-900 tabular-nums">${fmtMoney(total)}</td>
+              <td class="py-3 px-3 text-right font-semibold text-indigo-700 tabular-nums">${fmtMoney(profit)}</td>
+              <td class="py-3 px-4 text-right">
+                <button data-action="delete-sale" data-id="${s.id}" aria-label="Delete sale entry" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        document.getElementById('currencySelect').value = state.currency || '₹';
+        document.getElementById('lowStockInput').value = state.lowStockThreshold || 3;
+        renderTabs();
+        renderSummary();
+        renderStockView();
+        renderPurchasedView();
+        renderSoldView();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // Purchase Modal Logic
+      function openPurchaseModal(preselectItemId = '') {
+        const select = document.getElementById('pExistingItem');
+        select.innerHTML = '<option value="">+ New Footwear Item</option>' +
+          state.items.map(i => `<option value="${i.id}">${escapeHtml(i.name)} (${escapeHtml(i.brand || i.category)})</option>`).join('');
+        select.value = preselectItemId || '';
+        document.getElementById('pDate').value = todayISO();
+        document.getElementById('pQty').value = '';
+        document.getElementById('pSupplier').value = '';
+        document.getElementById('pName').value = '';
+        document.getElementById('pBrand').value = '';
+        document.getElementById('pSize').value = '';
+        syncPurchaseFormFields();
+        document.getElementById('purchaseModal').classList.remove('hidden');
+      }
+
+      function syncPurchaseFormFields() {
+        const itemId = document.getElementById('pExistingItem').value;
+        const newFields = document.getElementById('newItemFields');
+        const nameInput = document.getElementById('pName');
+        if (itemId) {
+          newFields.classList.add('hidden');
+          nameInput.required = false;
+          const item = state.items.find(i => i.id === itemId);
+          if (item) {
+            document.getElementById('pRate').value = item.purchaseRate;
+            document.getElementById('pSellRate').value = item.sellingRate;
+          }
+        } else {
+          newFields.classList.remove('hidden');
+          nameInput.required = true;
+          document.getElementById('pRate').value = '';
+          document.getElementById('pSellRate').value = '';
+        }
+        updatePurchasePreview();
+      }
+
+      function updatePurchasePreview() {
+        const qty = Number(document.getElementById('pQty').value || 0);
+        const rate = Number(document.getElementById('pRate').value || 0);
+        document.getElementById('pTotalPreview').textContent = fmtMoney(qty * rate);
+      }
+
+      // Sale Modal Logic
+      function openSaleModal(preselectItemId = '') {
+        const available = state.items.filter(i => computeItemStats(i).remainingQty > 0);
+        if (available.length === 0) {
+          showToast('No stock available to sell. Add stock first.');
+          return;
+        }
+        const select = document.getElementById('sItem');
+        select.innerHTML = available.map(i => {
+          const left = computeItemStats(i).remainingQty;
+          return `<option value="${i.id}">${escapeHtml(i.name)} — ${left} left</option>`;
+        }).join('');
+        select.value = available.some(i => i.id === preselectItemId) ? preselectItemId : available[0].id;
+        document.getElementById('sDate').value = todayISO();
+        document.getElementById('sQty').value = 1;
+        document.getElementById('sCustomer').value = '';
+        syncSaleFormItem();
+        document.getElementById('saleModal').classList.remove('hidden');
+      }
+
+      function syncSaleFormItem() {
+        const itemId = document.getElementById('sItem').value;
+        const item = state.items.find(i => i.id === itemId);
+        if (!item) return;
+        const st = computeItemStats(item);
+        document.getElementById('sRate').value = item.sellingRate;
+        document.getElementById('sQty').max = st.remainingQty;
+        if (Number(document.getElementById('sQty').value) > st.remainingQty) {
+          document.getElementById('sQty').value = st.remainingQty;
+        }
+        document.getElementById('sStockHint').textContent = `Available: ${st.remainingQty} pairs • Buy rate: ${fmtMoney(st.avgBuyRate)}`;
+        updateSalePreview();
+      }
+
+      function updateSalePreview() {
+        const itemId = document.getElementById('sItem').value;
+        const item = state.items.find(i => i.id === itemId);
+        const qty = Number(document.getElementById('sQty').value || 0);
+        const rate = Number(document.getElementById('sRate').value || 0);
+        const total = qty * rate;
+        const buyRate = item ? computeItemStats(item).avgBuyRate : 0;
+        const profit = total - (qty * buyRate);
+        document.getElementById('sTotalPreview').textContent = fmtMoney(total);
+        document.getElementById('sProfitPreview').textContent = `Est. profit: ${fmtMoney(profit)}`;
+      }
+
+      // Downloads (CSV & JSON)
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportCSV() {
+        const headers = ['Item Name', 'Brand', 'Category', 'Size', 'Goods Purchased Qty', 'Purchase Rate', 'Total Purchase Value', 'Goods Sold Qty', 'Selling Rate', 'Sales Revenue', 'Remaining Qty', 'Estimated Profit'];
+        const rows = state.items.map(item => {
+          const st = computeItemStats(item);
+          return [
+            item.name, item.brand || '', item.category, item.size || '',
+            st.purchasedQty, st.avgBuyRate.toFixed(2), st.purchasedCost.toFixed(2),
+            st.soldQty, Number(item.sellingRate || 0).toFixed(2), st.soldRevenue.toFixed(2),
+            st.remainingQty, st.profit.toFixed(2)
+          ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+        });
+        downloadFile(`footwear-stock-${todayISO()}.csv`, [headers.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+        showToast('CSV exported for Excel / Sheets');
+      }
+
+      function exportJSON() {
+        downloadFile(`stepstock-backup-${todayISO()}.json`, JSON.stringify(state, null, 2), 'application/json');
+        showToast('Backup file saved');
+      }
+
+      // Event Listeners
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentTab = btn.dataset.tab;
+          renderTabs();
+          if (window.lucide) lucide.createIcons();
+        });
+      });
+
+      document.getElementById('headerAddPurchaseBtn').addEventListener('click', () => openPurchaseModal());
+      document.getElementById('purchasedTabAddBtn').addEventListener('click', () => openPurchaseModal());
+      document.getElementById('emptyAddBtn').addEventListener('click', () => openPurchaseModal());
+      document.getElementById('headerAddSaleBtn').addEventListener('click', () => openSaleModal());
+      document.getElementById('soldTabAddBtn').addEventListener('click', () => openSaleModal());
+
+      document.getElementById('closePurchaseModal').addEventListener('click', () => document.getElementById('purchaseModal').classList.add('hidden'));
+      document.getElementById('cancelPurchaseBtn').addEventListener('click', () => document.getElementById('purchaseModal').classList.add('hidden'));
+      document.getElementById('pExistingItem').addEventListener('change', syncPurchaseFormFields);
+      document.getElementById('pQty').addEventListener('input', updatePurchasePreview);
+      document.getElementById('pRate').addEventListener('input', updatePurchasePreview);
+
+      document.getElementById('purchaseForm').addEventListener('submit', e => {
+        e.preventDefault();
+        let itemId = document.getElementById('pExistingItem').value;
+        const qty = parseInt(document.getElementById('pQty').value, 10);
+        const rate = parseFloat(document.getElementById('pRate').value);
+        const sellRate = parseFloat(document.getElementById('pSellRate').value);
+        const supplier = document.getElementById('pSupplier').value.trim();
+        const date = document.getElementById('pDate').value || todayISO();
+
+        if (!qty || qty <= 0 || isNaN(rate) || isNaN(sellRate)) {
+          showToast('Please enter valid quantity and rates.');
+          return;
+        }
+
+        if (!itemId) {
+          const name = document.getElementById('pName').value.trim();
+          if (!name) {
+            showToast('Please enter the footwear item name.');
+            return;
+          }
+          itemId = uid('item');
+          state.items.push({
+            id: itemId,
+            name,
+            brand: document.getElementById('pBrand').value.trim(),
+            category: document.getElementById('pCategory').value,
+            size: document.getElementById('pSize').value.trim(),
+            purchaseRate: rate,
+            sellingRate: sellRate
+          });
+        } else {
+          const existing = state.items.find(i => i.id === itemId);
+          if (existing) {
+            existing.purchaseRate = rate;
+            existing.sellingRate = sellRate;
+          }
+        }
+
+        state.purchases.push({ id: uid('pur'), itemId, qty, rate, supplier, date });
+        saveState();
+        document.getElementById('purchaseModal').classList.add('hidden');
+        renderAll();
+        showToast(`Added ${qty} pairs to stock`);
+      });
+
+      document.getElementById('closeSaleModal').addEventListener('click', () => document.getElementById('saleModal').classList.add('hidden'));
+      document.getElementById('cancelSaleBtn').addEventListener('click', () => document.getElementById('saleModal').classList.add('hidden'));
+      document.getElementById('sItem').addEventListener('change', syncSaleFormItem);
+      document.getElementById('sQty').addEventListener('input', updateSalePreview);
+      document.getElementById('sRate').addEventListener('input', updateSalePreview);
+
+      document.getElementById('saleForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const itemId = document.getElementById('sItem').value;
+        const item = state.items.find(i => i.id === itemId);
+        if (!item) return;
+        const available = computeItemStats(item).remainingQty;
+        const qty = parseInt(document.getElementById('sQty').value, 10);
+        const rate = parseFloat(document.getElementById('sRate').value);
+        if (!qty || qty <= 0 || qty > available) {
+          showToast(`Enter quantity between 1 and ${available}`);
+          return;
+        }
+        state.sales.push({
+          id: uid('sal'),
+          itemId,
+          qty,
+          rate,
+          customer: document.getElementById('sCustomer').value.trim(),
+          date: document.getElementById('sDate').value || todayISO()
+        });
+        saveState();
+        document.getElementById('saleModal').classList.add('hidden');
+        renderAll();
+        showToast(`Recorded sale of ${qty} pair${qty > 1 ? 's' : ''}`);
+      });
+
+      // Delegated row/card actions
+      document.body.addEventListener('click', e => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        if (action === 'quick-sale') openSaleModal(id);
+        else if (action === 'quick-buy') openPurchaseModal(id);
+        else if (action === 'delete-item') {
+          const item = state.items.find(i => i.id === id);
+          openConfirm('Delete Footwear Item', `Remove "${item ? item.name : 'this item'}" along with its purchase and sales entries?`, () => {
+            state.items = state.items.filter(i => i.id !== id);
+            state.purchases = state.purchases.filter(p => p.itemId !== id);
+            state.sales = state.sales.filter(s => s.itemId !== id);
+            saveState();
+            renderAll();
+            showToast('Item deleted');
+          });
+        } else if (action === 'delete-purchase') {
+          openConfirm('Delete Purchase Entry', 'Remove this purchase entry from your history? Stock quantities will recalculate.', () => {
+            state.purchases = state.purchases.filter(p => p.id !== id);
+            saveState();
+            renderAll();
+            showToast('Purchase removed');
+          });
+        } else if (action === 'delete-sale') {
+          openConfirm('Delete Sale Entry', 'Remove this sale entry from your history? The pairs will be added back to stock.', () => {
+            state.sales = state.sales.filter(s => s.id !== id);
+            saveState();
+            renderAll();
+            showToast('Sale removed');
+          });
+        }
+      });
+
+      document.getElementById('searchInput').addEventListener('input', () => { renderStockView(); if (window.lucide) lucide.createIcons(); });
+      document.getElementById('categoryFilter').addEventListener('change', () => { renderStockView(); if (window.lucide) lucide.createIcons(); });
+      document.getElementById('statusFilter').addEventListener('change', () => { renderStockView(); if (window.lucide) lucide.createIcons(); });
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        if (typeof confirmAction === 'function') confirmAction();
+        closeConfirm();
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+      document.getElementById('exportJsonBtn').addEventListener('click', exportJSON);
+      document.getElementById('importJsonInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || !Array.isArray(parsed.items)) throw new Error('Invalid backup format');
+            state = parsed;
+            saveState();
+            renderAll();
+            showToast('Backup restored successfully');
+          } catch (err) {
+            showToast('Could not read backup file.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('currencySelect').addEventListener('change', e => {
+        state.currency = e.target.value;
+        saveState();
+        renderAll();
+      });
+      document.getElementById('lowStockInput').addEventListener('change', e => {
+        const v = Math.max(1, parseInt(e.target.value, 10) || 3);
+        state.lowStockThreshold = v;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('dismissSampleBannerBtn').addEventListener('click', () => {
+        state.sampleBannerHidden = true;
+        saveState();
+        renderSummary();
+      });
+
+      function clearAllData() {
+        state = {
+          currency: state.currency || '₹',
+          lowStockThreshold: state.lowStockThreshold || 3,
+          sampleBannerHidden: true,
+          hasSampleData: false,
+          items: [],
+          purchases: [],
+          sales: []
+        };
+        saveState();
+        renderAll();
+        showToast('All data cleared. Ready for your real stock!');
+      }
+
+      document.getElementById('clearSampleBtn').addEventListener('click', () => {
+        openConfirm('Clear Sample Data', 'Remove the sample footwear items so you can start entering your own shop inventory?', clearAllData);
+      });
+      document.getElementById('wipeAllBtn').addEventListener('click', () => {
+        openConfirm('Clear All Data', 'This will erase all items, purchases, and sales on this device. Consider saving a backup first.', clearAllData);
+      });
+      document.getElementById('loadSampleBtn').addEventListener('click', () => {
+        openConfirm('Load Sample Data', 'Replace current inventory with sample footwear items?', () => {
+          state = createSampleState();
+          saveState();
+          renderAll();
+          showToast('Sample data loaded');
+        });
+      });
+
+      // Attach dynamic Web App Manifest so mobile browsers recognize install metadata when hosted over HTTPS
+      try {
+        const manifest = {
+          name: 'StepStock — Footwear Inventory Manager',
+          short_name: 'StepStock',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#f4f6f9',
+          theme_color: '#0f172a',
+          icons: [{
+            src: document.querySelector('link[rel="icon"]').href,
+            sizes: '128x128',
+            type: 'image/svg+xml'
+          }]
+        };
+        const mLink = document.createElement('link');
+        mLink.rel = 'manifest';
+        mLink.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+        document.head.appendChild(mLink);
+      } catch (err) {
+        console.warn('Manifest skipped:', err);
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
